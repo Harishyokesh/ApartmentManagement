@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Apartment Management System - System Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px double #333;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            margin: 0 0 0.5rem 0;
+            color: #111;
+        }
+        .header p {
+            margin: 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        .section {
+            margin-bottom: 2.5rem;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.25rem;
+            margin-bottom: 1rem;
+            color: #111;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .metric-card {
+            border: 1px solid #ccc;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 6px;
+        }
+        .metric-card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            color: #555;
+            text-transform: uppercase;
+        }
+        .metric-card div {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #000;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid #333;
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            body {
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" style="margin-bottom: 1.5rem; text-align: right;">
+        <button onclick="window.print();" style="padding: 0.6rem 1.2rem; font-weight: bold; cursor: pointer; border: 1px solid #333; background: #fff; border-radius: 4px;">🖨️ Print Report</button>
+    </div>
+
+    <div class="header">
+        <h1>🏢 Apartment Management System</h1>
+        <p>Comprehensive Administration & System Status Report</p>
+        <p style="margin-top: 0.5rem; font-size: 0.85rem;">Generated on: {{ generation_time|date:"Y-m-d H:i:s" }}</p>
+    </div>
+
+    <!-- Financial Collection Overview -->
+    <div class="section">
+        <div class="section-title">📊 Financial Collection Overview</div>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <h3>Total Collection</h3>
+                <div>${{ total_collection|floatformat:2 }}</div>
+            </div>
+            <div class="metric-card">
+                <h3>Total Settle / Paid</h3>
+                <div>${{ paid_collection|floatformat:2 }}</div>
+            </div>
+            <div class="metric-card">
+                <h3>Total Pending</h3>
+                <div>${{ pending_collection|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Residents List -->
+    <div class="section">
+        <div class="section-title">👥 Resident Directory Summary</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Phone Number</th>
+                    <th>Flat Number</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resident in residents %}
+                <tr>
+                    <td>{{ resident.username }}</td>
+                    <td>{{ resident.first_name }} {{ resident.last_name }}</td>
+                    <td>{{ resident.email }}</td>
+                    <td>{{ resident.phone_number|default:"-" }}</td>
+                    <td>Flat {{ resident.flat_number|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Maintenance Billing -->
+    <div class="section">
+        <div class="section-title">💰 Maintenance Billing Records</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Resident</th>
+                    <th>Flat</th>
+                    <th>Title</th>
+                    <th>Month</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in maintenance_bills %}
+                <tr>
+                    <td>{{ bill.resident.first_name }} {{ bill.resident.last_name }}</td>
+                    <td>Flat {{ bill.resident.flat_number }}</td>
+                    <td>{{ bill.title }}</td>
+                    <td>{{ bill.month }}</td>
+                    <td>${{ bill.amount }}</td>
+                    <td>{{ bill.due_date }}</td>
+                    <td><span class="badge">{{ bill.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Complaints Summary -->
+    <div class="section">
+        <div class="section-title">⚠️ Lodged Complaints Directory</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Resident</th>
+                    <th>Flat</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Lodged Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td>{{ complaint.resident.first_name }} {{ complaint.resident.last_name }}</td>
+                    <td>Flat {{ complaint.resident.flat_number }}</td>
+                    <td>{{ complaint.title }}</td>
+                    <td>{{ complaint.get_category_display }}</td>
+                    <td>{{ complaint.created_at|date:"Y-m-d H:i" }}</td>
+                    <td><span class="badge">{{ complaint.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Visitors Directory -->
+    <div class="section" style="page-break-before: always;">
+        <div class="section-title">🚶 Visitor Entry/Exit Logs</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Visitor Name</th>
+                    <th>Phone Number</th>
+                    <th>Flat Visited</th>
+                    <th>Purpose</th>
+                    <th>Entry Time</th>
+                    <th>Exit Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visitor in visitors %}
+                <tr>
+                    <td>{{ visitor.name }}</td>
+                    <td>{{ visitor.phone_number }}</td>
+                    <td>Flat {{ visitor.flat_number }}</td>
+                    <td>{{ visitor.purpose }}</td>
+                    <td>{{ visitor.entry_time|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if visitor.exit_time %}
+                            {{ visitor.exit_time|date:"Y-m-d H:i" }}
+                        {% else %}
+                            Active Inside
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

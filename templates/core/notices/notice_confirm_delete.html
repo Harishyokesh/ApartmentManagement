@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Notice - Apartment Management System{% endblock %}
+{% block header_title %}Delete Notice{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; border-top: 4px solid var(--danger-text);">
+    <div class="card-title" style="color: var(--danger-text);">⚠️ Confirm Notice Deletion</div>
+    <p style="margin-bottom: 1.5rem;">Are you sure you want to permanently delete the notice <strong>{{ object.title }}</strong>? This action cannot be undone.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-group" style="justify-content: flex-end;">
+            <a href="{% url 'notice_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Yes, Delete Notice</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

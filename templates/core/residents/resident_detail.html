@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Resident Details - Apartment Management System{% endblock %}
+{% block header_title %}Resident Profile{% endblock %}
+
+{% block content %}
+<div class="btn-group" style="margin-bottom: 1.5rem;">
+    <a href="{% url 'resident_list' %}" class="btn btn-secondary">⬅️ Back to Directory</a>
+    <a href="{% url 'resident_edit' resident.pk %}" class="btn btn-primary">✏️ Edit Details</a>
+</div>
+
+<div class="card">
+    <div class="card-title">👤 Resident Details: {{ resident.username }}</div>
+    <div class="form-grid">
+        <div class="form-group">
+            <label>First Name</label>
+            <p style="font-size: 1.1rem; font-weight:500; color: var(--text-dark);">{{ resident.first_name }}</p>
+        </div>
+        <div class="form-group">
+            <label>Last Name</label>
+            <p style="font-size: 1.1rem; font-weight:500; color: var(--text-dark);">{{ resident.last_name }}</p>
+        </div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <p style="font-size: 1.1rem; font-weight:500; color: var(--text-dark);">{{ resident.email }}</p>
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <p style="font-size: 1.1rem; font-weight:500; color: var(--text-dark);">{{ resident.phone_number|default:"Not Provided" }}</p>
+        </div>
+        <div class="form-group">
+            <label>Flat Assignment</label>
+            <p style="font-size: 1.1rem; font-weight:500; color: var(--text-dark);">Flat {{ resident.flat_number|default:"Not Assigned" }}</p>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <p>
+                {% if resident.is_active %}
+                    <span class="badge badge-paid">Active</span>
+                {% else %}
+                    <span class="badge badge-pending">Inactive</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="dash-columns">
+    <!-- Maintenance Bills History -->
+    <div class="card">
+        <div class="card-title">💰 Maintenance Billing History</div>
+        {% if maintenance_bills %}
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Month</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in maintenance_bills %}
+                    <tr>
+                        <td><a href="{% url 'maintenance_detail' bill.pk %}" style="font-weight:600; color:var(--primary-color);">{{ bill.title }}</a></td>
+                        <td>{{ bill.month }}</td>
+                        <td>${{ bill.amount }}</td>
+                        <td><span class="badge badge-{{ bill.status }}">{{ bill.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p style="color: var(--text-light); padding: 1rem 0;">No billing records for this resident.</p>
+        {% endif %}
+    </div>
+
+    <!-- Lodged Complaints -->
+    <div class="card">
+        <div class="card-title">⚠️ Lodged Complaints</div>
+        {% if complaints %}
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in complaints %}
+                    <tr>
+                        <td><a href="{% url 'complaint_detail' complaint.pk %}" style="font-weight:600; color:var(--primary-color);">{{ complaint.title }}</a></td>
+                        <td>{{ complaint.get_category_display }}</td>
+                        <td><span class="badge badge-{{ complaint.status }}">{{ complaint.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p style="color: var(--text-light); padding: 1rem 0;">No complaints submitted by this resident.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

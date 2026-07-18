@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Maintenance Billing - Apartment Management System{% endblock %}
+{% block header_title %}Maintenance Management{% endblock %}
+
+{% block content %}
+
+<!-- Financial Dashboard Summary Cards -->
+<div class="stats-grid" style="margin-bottom: 2rem;">
+    <div class="stat-card">
+        <div class="stat-details">
+            <h3>Total Collection</h3>
+            <div class="value">${{ total_collection|floatformat:2 }}</div>
+        </div>
+        <div class="stat-icon">📈</div>
+    </div>
+    <div class="stat-card paid">
+        <div class="stat-details">
+            <h3>Paid Collection</h3>
+            <div class="value">${{ total_paid|floatformat:2 }}</div>
+        </div>
+        <div class="stat-icon">✅</div>
+    </div>
+    <div class="stat-card pending">
+        <div class="stat-details">
+            <h3>Pending Amount</h3>
+            <div class="value">${{ total_pending|floatformat:2 }}</div>
+        </div>
+        <div class="stat-icon">🕒</div>
+    </div>
+</div>
+
+<div class="filters-bar">
+    <form method="get" class="search-form">
+        <input type="text" name="q" class="form-control" placeholder="Search by resident name, flat, month, title..." value="{{ request.GET.q|default:'' }}">
+        
+        <select name="status" class="form-control" style="max-width: 200px;">
+            <option value="">-- All Statuses --</option>
+            <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>Paid</option>
+            <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if request.GET.q or request.GET.status %}
+            <a href="{% url 'maintenance_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+    {% if user.role == 'admin' %}
+        <a href="{% url 'maintenance_add' %}" class="btn btn-primary">➕ Create Bill</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-title">💰 Maintenance Billing Records</div>
+    
+    {% if bills %}
+    <div class="table-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Resident</th>
+                    <th>Flat</th>
+                    <th>Month</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td>{{ bill.resident.first_name }} {{ bill.resident.last_name }}</td>
+                    <td>Flat {{ bill.resident.flat_number|default:"-" }}</td>
+                    <td>{{ bill.month }}</td>
+                    <td style="font-weight: 600;">${{ bill.amount }}</td>
+                    <td>{{ bill.due_date }}</td>
+                    <td><span class="badge badge-{{ bill.status }}">{{ bill.get_status_display }}</span></td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'maintenance_detail' bill.pk %}" class="btn btn-secondary btn-sm">View</a>
+                            {% if user.role == 'admin' %}
+                                <a href="{% url 'maintenance_edit' bill.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                                <a href="{% url 'maintenance_delete' bill.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">Prev</a>
+        {% endif %}
+
+        <span class="pagination-link active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+        <p style="color: var(--text-light); text-align: center; padding: 2rem 0;">No billing records found.</p>
+    {% endif %}
+</div>
+{% endblock %}

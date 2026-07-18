@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Log Visitor - Apartment Management System{% endblock %}
+{% block header_title %}Log Visitor{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-title">📝 Log Visitor Entry</div>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span style="color: var(--danger-text); font-size: 0.85rem;">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="btn-group" style="margin-top: 2rem; justify-content: flex-end;">
+            <a href="{% url 'visitor_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Log Visitor</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

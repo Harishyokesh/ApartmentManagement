@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Complaint Status - Apartment Management System{% endblock %}
+{% block header_title %}Update Complaint Status{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-title">✏️ Update status for: "{{ object.title }}"</div>
+    
+    <div style="background-color: var(--bg-color); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border-color); margin-bottom: 1.5rem; font-size: 0.95rem;">
+        <strong>Description:</strong> {{ object.description|truncatewords:40 }}
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.status.id_for_label }}">Select Status</label>
+            {{ form.status }}
+            {% if form.status.errors %}
+                <span style="color: var(--danger-text); font-size: 0.85rem;">{{ form.status.errors.0 }}</span>
+            {% endif %}
+        </div>
+
+        <div class="btn-group" style="margin-top: 2rem; justify-content: flex-end;">
+            <a href="{% url 'complaint_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update Status</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

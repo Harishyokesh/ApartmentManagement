@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Event{% else %}Schedule Event{% endif %} - Apartment Management System{% endblock %}
+{% block header_title %}{% if object %}Edit Event{% else %}Schedule Event{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-title">📝 {% if object %}Modify Event Details{% else %}Schedule Community Activity{% endif %}</div>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-group" style="{% if field.name == 'description' %}grid-column: span 2;{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span style="color: var(--danger-text); font-size: 0.85rem;">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="btn-group" style="margin-top: 2rem; justify-content: flex-end;">
+            <a href="{% url 'event_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if object %}Save Changes{% else %}Schedule Event{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

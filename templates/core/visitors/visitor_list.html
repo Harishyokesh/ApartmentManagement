@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Visitor Management - Apartment Management System{% endblock %}
+{% block header_title %}Visitor Logs{% endblock %}
+
+{% block content %}
+<div class="filters-bar">
+    <form method="get" class="search-form">
+        <input type="text" name="q" class="form-control" placeholder="Search by name, phone, flat number, purpose..." value="{{ request.GET.q|default:'' }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if request.GET.q %}
+            <a href="{% url 'visitor_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+    <a href="{% url 'visitor_add' %}" class="btn btn-primary">🚶 Log New Visitor</a>
+</div>
+
+<div class="card">
+    <div class="card-title">👥 Logged Visitors</div>
+    
+    {% if visitors %}
+    <div class="table-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Visitor Name</th>
+                    <th>Phone Number</th>
+                    <th>Flat Visited</th>
+                    <th>Purpose of Visit</th>
+                    <th>Entry Time</th>
+                    <th>Exit Time</th>
+                    <th>Logged By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visitor in visitors %}
+                <tr>
+                    <td style="font-weight: 600;">{{ visitor.name }}</td>
+                    <td>{{ visitor.phone_number }}</td>
+                    <td><span class="role-badge" style="background-color: var(--accent-color);">Flat {{ visitor.flat_number }}</span></td>
+                    <td>{{ visitor.purpose }}</td>
+                    <td>{{ visitor.entry_time|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if visitor.exit_time %}
+                            {{ visitor.exit_time|date:"M d, Y H:i" }}
+                        {% else %}
+                            <span class="badge badge-pending">Active Inside</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ visitor.added_by.username|default:"-" }}</td>
+                    <td>
+                        {% if not visitor.exit_time %}
+                            <form action="{% url 'visitor_checkout' visitor.pk %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Check Out</button>
+                            </form>
+                        {% else %}
+                            <span class="badge badge-paid">Checked Out</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">Prev</a>
+        {% endif %}
+
+        <span class="pagination-link active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+        <p style="color: var(--text-light); text-align: center; padding: 2rem 0;">No visitor records found.</p>
+    {% endif %}
+</div>
+{% endblock %}

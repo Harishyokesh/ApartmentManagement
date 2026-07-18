@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Lodge Complaint - Apartment Management System{% endblock %}
+{% block header_title %}Lodge Complaint{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-title">📝 Lodge a Maintenance/Service Complaint</div>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-group" style="{% if field.name == 'description' %}grid-column: span 2;{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span style="color: var(--danger-text); font-size: 0.85rem;">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="btn-group" style="margin-top: 2rem; justify-content: flex-end;">
+            <a href="{% url 'complaint_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Lodge Complaint</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

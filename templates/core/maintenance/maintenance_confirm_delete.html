@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Bill - Apartment Management System{% endblock %}
+{% block header_title %}Delete Bill{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; border-top: 4px solid var(--danger-text);">
+    <div class="card-title" style="color: var(--danger-text);">⚠️ Confirm Bill Deletion</div>
+    <p style="margin-bottom: 1.5rem;">Are you sure you want to delete the maintenance bill <strong>{{ object.title }}</strong> for resident <strong>{{ object.resident.username }}</strong>? This action cannot be undone.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-group" style="justify-content: flex-end;">
+            <a href="{% url 'maintenance_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Yes, Delete Bill</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

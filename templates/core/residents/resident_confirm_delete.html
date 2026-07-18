@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Resident - Apartment Management System{% endblock %}
+{% block header_title %}Delete Resident{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; border-top: 4px solid var(--danger-text);">
+    <div class="card-title" style="color: var(--danger-text);">⚠️ Confirm Account Deletion</div>
+    <p style="margin-bottom: 1.5rem;">Are you sure you want to permanently delete the resident account <strong>{{ object.username }}</strong>? This action cannot be undone and will delete all associated login data.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-group" style="justify-content: flex-end;">
+            <a href="{% url 'resident_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Yes, Delete Account</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

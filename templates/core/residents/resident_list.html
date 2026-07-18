@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Resident Directory - Apartment Management System{% endblock %}
+{% block header_title %}Resident Directory{% endblock %}
+
+{% block content %}
+<div class="filters-bar">
+    <form method="get" class="search-form">
+        <input type="text" name="q" class="form-control" placeholder="Search by name, username, flat, or phone number..." value="{{ request.GET.q|default:'' }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if request.GET.q %}
+            <a href="{% url 'resident_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+    <a href="{% url 'resident_add' %}" class="btn btn-primary">➕ Add Resident</a>
+</div>
+
+<div class="card">
+    <div class="card-title">👥 Registered Residents</div>
+    
+    {% if residents %}
+    <div class="table-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone Number</th>
+                    <th>Flat Number</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resident in residents %}
+                <tr>
+                    <td><a href="{% url 'resident_detail' resident.pk %}" style="font-weight:600; color:var(--primary-color);">{{ resident.username }}</a></td>
+                    <td>{{ resident.first_name }} {{ resident.last_name }}</td>
+                    <td>{{ resident.email }}</td>
+                    <td>{{ resident.phone_number|default:"-" }}</td>
+                    <td>
+                        {% if resident.flat_number %}
+                            <span class="role-badge" style="background-color: var(--accent-color);">Flat {{ resident.flat_number }}</span>
+                        {% else %}
+                            <span style="color: var(--text-light);">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if resident.is_active %}
+                            <span class="badge badge-paid">Active</span>
+                        {% else %}
+                            <span class="badge badge-pending">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'resident_edit' resident.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                            <a href="{% url 'resident_delete' resident.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">Prev</a>
+        {% endif %}
+
+        <span class="pagination-link active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+        <p style="color: var(--text-light); text-align: center; padding: 2rem 0;">No residents registered matching the search query.</p>
+    {% endif %}
+</div>
+{% endblock %}

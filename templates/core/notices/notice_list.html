@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Notice Board - Apartment Management System{% endblock %}
+{% block header_title %}Notice Board{% endblock %}
+
+{% block content %}
+<div class="filters-bar" style="justify-content: flex-end;">
+    {% if user.role == 'admin' %}
+        <a href="{% url 'notice_add' %}" class="btn btn-primary">➕ Post Announcement</a>
+    {% endif %}
+</div>
+
+{% if notices %}
+    <div style="display: grid; gap: 1.5rem;">
+        {% for notice in notices %}
+        <div class="card" style="margin-bottom: 0;">
+            <div class="card-title">
+                <span>📢 {{ notice.title }}</span>
+                {% if user.role == 'admin' %}
+                    <div class="btn-group">
+                        <span class="badge {% if notice.is_active %}badge-paid{% else %}badge-pending{% endif %}">
+                            {% if notice.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                        <a href="{% url 'notice_edit' notice.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'notice_delete' notice.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <p style="white-space: pre-wrap; color: var(--text-dark); margin-bottom: 1rem; font-size: 1.05rem;">{{ notice.content }}</p>
+            
+            <div style="display:flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 0.75rem; font-size: 0.8rem; color: var(--text-light);">
+                <span>Posted By: <strong>{{ notice.created_by.first_name }} {{ notice.created_by.last_name }}</strong></span>
+                <span>Date: {{ notice.created_at|date:"F d, Y H:i" }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination" style="margin-top: 2rem;">
+        {% if page_obj.has_previous %}
+            <a href="?page=1" class="pagination-link">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link">Prev</a>
+        {% endif %}
+
+        <span class="pagination-link active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="card" style="text-align: center; padding: 3rem 1rem;">
+        <p style="color: var(--text-light); font-size: 1.2rem;">No notices have been posted yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaints - Apartment Management System{% endblock %}
+{% block header_title %}Complaints Board{% endblock %}
+
+{% block content %}
+<div class="filters-bar">
+    <form method="get" class="search-form">
+        <select name="category" class="form-control" style="max-width: 200px;">
+            <option value="">-- All Categories --</option>
+            <option value="plumbing" {% if request.GET.category == 'plumbing' %}selected{% endif %}>Plumbing</option>
+            <option value="electrical" {% if request.GET.category == 'electrical' %}selected{% endif %}>Electrical</option>
+            <option value="security" {% if request.GET.category == 'security' %}selected{% endif %}>Security</option>
+            <option value="cleaning" {% if request.GET.category == 'cleaning' %}selected{% endif %}>Cleaning</option>
+            <option value="other" {% if request.GET.category == 'other' %}selected{% endif %}>Other</option>
+        </select>
+
+        <select name="status" class="form-control" style="max-width: 200px;">
+            <option value="">-- All Statuses --</option>
+            <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if request.GET.status == 'resolved' %}selected{% endif %}>Resolved</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if request.GET.category or request.GET.status %}
+            <a href="{% url 'complaint_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+    {% if user.role == 'resident' %}
+        <a href="{% url 'complaint_add' %}" class="btn btn-primary">➕ Lodge Complaint</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-title">⚠️ Logged Complaints</div>
+    
+    {% if complaints %}
+    <div class="table-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    {% if user.role == 'admin' %}<th>Resident</th>{% endif %}
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date Lodged</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    {% if user.role == 'admin' %}
+                        <td>{{ complaint.resident.first_name }} {{ complaint.resident.last_name }} (Flat {{ complaint.resident.flat_number|default:"-" }})</td>
+                    {% endif %}
+                    <td><a href="{% url 'complaint_detail' complaint.pk %}" style="font-weight:600; color:var(--primary-color);">{{ complaint.title }}</a></td>
+                    <td>{{ complaint.get_category_display }}</td>
+                    <td>{{ complaint.created_at|date:"M d, Y H:i" }}</td>
+                    <td><span class="badge badge-{{ complaint.status }}">{{ complaint.get_status_display }}</span></td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'complaint_detail' complaint.pk %}" class="btn btn-secondary btn-sm">View Details</a>
+                            {% if user.role == 'admin' %}
+                                <a href="{% url 'complaint_status' complaint.pk %}" class="btn btn-primary btn-sm">Update Status</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">Prev</a>
+        {% endif %}
+
+        <span class="pagination-link active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+        <p style="color: var(--text-light); text-align: center; padding: 2rem 0;">No complaints logged.</p>
+    {% endif %}
+</div>
+{% endblock %}

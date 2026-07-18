@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Events Directory - Apartment Management System{% endblock %}
+{% block header_title %}Events & Activities{% endblock %}
+
+{% block content %}
+<div class="filters-bar" style="justify-content: flex-end;">
+    {% if user.role == 'admin' %}
+        <a href="{% url 'event_add' %}" class="btn btn-primary">➕ Schedule Event</a>
+    {% endif %}
+</div>
+
+{% if events %}
+    <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));">
+        {% for event in events %}
+        <div class="card" style="margin-bottom: 0; display:flex; flex-direction:column; justify-content:space-between; min-height: 240px; position:relative;">
+            <div>
+                <div class="card-title" style="margin-bottom: 0.5rem; display:flex; justify-content:space-between; align-items:flex-start;">
+                    <span>📅 {{ event.title }}</span>
+                    {% if user.role == 'admin' %}
+                        <div class="btn-group">
+                            <a href="{% url 'event_edit' event.pk %}" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem;">Edit</a>
+                            <a href="{% url 'event_delete' event.pk %}" class="btn btn-danger btn-sm" style="padding: 0.25rem 0.5rem;">Cancel</a>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="font-size: 0.9rem; color: var(--accent-color); font-weight: 600; margin-bottom: 1rem;">
+                    ⏰ {{ event.event_date|date:"M d, Y H:i" }} | 📍 {{ event.venue }}
+                </div>
+                
+                <p style="white-space: pre-wrap; color: var(--text-color); font-size: 0.95rem; margin-bottom: 1.5rem;">{{ event.description }}</p>
+            </div>
+            
+            <div style="border-top: 1px solid var(--border-color); padding-top: 0.5rem; font-size: 0.75rem; color: var(--text-light); text-align: right;">
+                Organized By: <strong>{{ event.organized_by.first_name }} {{ event.organized_by.last_name }}</strong>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination" style="margin-top: 2rem;">
+        {% if page_obj.has_previous %}
+            <a href="?page=1" class="pagination-link">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link">Prev</a>
+        {% endif %}
+
+        <span class="pagination-link active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="card" style="text-align: center; padding: 3rem 1rem; width: 100%;">
+        <p style="color: var(--text-light); font-size: 1.2rem;">No community events are scheduled at the moment.</p>
+    </div>
+{% endif %}
+{% endblock %}

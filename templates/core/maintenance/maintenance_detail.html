@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Bill Details - Apartment Management System{% endblock %}
+{% block header_title %}Bill Details{% endblock %}
+
+{% block content %}
+<div class="btn-group" style="margin-bottom: 1.5rem;">
+    <a href="{% url 'maintenance_list' %}" class="btn btn-secondary">⬅️ Back to Billing</a>
+    {% if user.role == 'admin' %}
+        <a href="{% url 'maintenance_edit' bill.pk %}" class="btn btn-primary">✏️ Edit Bill</a>
+    {% endif %}
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-title">💵 Maintenance Bill: {{ bill.title }}</div>
+    
+    <div class="form-grid" style="margin-bottom: 2rem;">
+        <div class="form-group">
+            <label>Resident</label>
+            <p style="font-size: 1.1rem; font-weight: 500; color: var(--text-dark);">{{ bill.resident.first_name }} {{ bill.resident.last_name }}</p>
+        </div>
+        <div class="form-group">
+            <label>Flat Number</label>
+            <p style="font-size: 1.1rem; font-weight: 500; color: var(--text-dark);">Flat {{ bill.resident.flat_number|default:"-" }}</p>
+        </div>
+        <div class="form-group">
+            <label>Billing Month</label>
+            <p style="font-size: 1.1rem; font-weight: 500; color: var(--text-dark);">{{ bill.month }}</p>
+        </div>
+        <div class="form-group">
+            <label>Amount Due</label>
+            <p style="font-size: 1.1rem; font-weight: 700; color: var(--primary-color);">${{ bill.amount }}</p>
+        </div>
+        <div class="form-group">
+            <label>Due Date</label>
+            <p style="font-size: 1.1rem; font-weight: 500; color: var(--text-dark);">{{ bill.due_date }}</p>
+        </div>
+        <div class="form-group">
+            <label>Payment Status</label>
+            <p><span class="badge badge-{{ bill.status }}">{{ bill.get_status_display }}</span></p>
+        </div>
+    </div>
+
+    {% if bill.status == 'paid' %}
+        <div class="card" style="background-color: var(--success-bg); color: var(--success-text); border: none; margin: 0;">
+            <h3 style="margin-bottom: 0.5rem;">🎉 Payment Information</h3>
+            <p><strong>Payment Date:</strong> {{ bill.payment_date|date:"F d, Y H:i" }}</p>
+            <p><strong>Transaction ID:</strong> {{ bill.transaction_id|default:"N/A" }}</p>
+        </div>
+    {% else %}
+        {% if user.role == 'resident' %}
+            <div class="card" style="background-color: var(--warning-bg); color: var(--warning-text); border: none; margin: 0;">
+                <h3 style="margin-bottom: 0.5rem;">💳 How to Pay</h3>
+                <p>Please transfer the bill amount of <strong>${{ bill.amount }}</strong> to the society association's bank account. Share the transaction reference ID with management or contact management to settle this bill.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
