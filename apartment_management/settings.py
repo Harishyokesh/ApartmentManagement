@@ -99,6 +99,10 @@ if not DEBUG:
         default=os.environ.get('DATABASE_URL'),
         conn_max_age=600,
     )
+    # Isolate tables in a separate schema to avoid conflicts with other projects sharing this DB
+    DATABASES['default']['OPTIONS'] = {
+        'options': '-c search_path=apartment_schema'
+    }
 
 
 # Password validation
